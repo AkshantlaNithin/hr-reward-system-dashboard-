@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>RewardIQ — AI-Powered Reward System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<canvas id="fluidCanvas"></canvas>
+<!-- ════════════════════════════════════════════
+     LOGIN SCREEN
+════════════════════════════════════════════ -->
+<div id="loginScreen" class="screen active">
+  <div class="login-bg">
+    <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+    <div class="grid-lines"></div>
+  </div>
+  <div class="login-wrap">
+    <div class="login-brand">
+      <div class="brand-hex">⬡</div>
+      <h1>RewardIQ</h1>
+      <p>AI-Powered Employee Reward System</p>
+    </div>
+    <div class="login-card" role="dialog" aria-label="Login Panel">
+      <h2>Welcome Back</h2>
+      <p class="login-sub">Sign in to your dashboard</p>
+
+      <div class="role-tabs">
+        <button type="button" class="rtab active" data-role="employee">Employee</button>
+        <button type="button" class="rtab" data-role="manager">Manager</button>
+        <button type="button" class="rtab" data-role="admin">Admin</button>
+      </div>
+
+      <div class="field">
+        <label>Employee ID</label>
+        <input type="text" id="loginId" placeholder="e.g. EMP001" autocomplete="off"/>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••"/>
+      </div>
+
+      <div class="login-hint-row">
+        <span id="loginHint" class="hint-text">Demo: ID=EMP001 | Pass=any</span>
+        <a href="#" class="forgot">Forgot password?</a>
+      </div>
+
+      <button type="button" class="btn-login" id="btnLogin">
+        <span>Sign In</span> <i>→</i>
+      </button>
+
+      <div class="demo-pills">
+        <span>Quick login:</span>
+        <button type="button" class="demo-pill" data-id="EMP001" data-role="employee">Employee</button>
+        <button type="button" class="demo-pill" data-id="MGR001" data-role="manager">Manager</button>
+        <button type="button" class="demo-pill" data-id="ADM001" data-role="admin">Admin</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     APP SHELL
+════════════════════════════════════════════ -->
+<div id="appScreen" class="screen">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-brand"><span class="sb-hex">⬡</span><span class="sb-name">RewardIQ</span></div>
+      <button class="sb-close" id="sbClose">✕</button>
+    </div>
+
+    <div class="sb-profile" id="sbProfile">
+      <div class="sb-avatar" id="sbAvatar">NF</div>
+      <div class="sb-info">
+        <div class="sb-uname" id="sbName">Nathaniel Ford</div>
+        <div class="sb-role-badge" id="sbRoleBadge">Employee</div>
+      </div>
+    </div>
+
+    <nav class="sb-nav" id="sbNav">
+      <!-- filled by JS per role -->
+    </nav>
+
+    <div class="sb-footer">
+      <button class="sb-logout" id="btnLogout">⏻ Logout</button>
+    </div>
+  </aside>
+
+  <!-- OVERLAY for mobile -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+    <header class="topbar">
+      <div class="tb-left">
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <h2 class="tb-title" id="tbTitle">Dashboard</h2>
+      </div>
+      <div class="tb-right">
+
+  <div class="tb-pts" id="tbPts">
+    <span>⬡</span>
+    <b id="tbPtsVal">0</b> pts
+  </div>
+
+  <button
+    class="theme-btn"
+    id="themeToggle"
+    type="button">
+    🌙
+  </button>
+
+  <button class="tb-notif" id="tbNotif">
+    🔔
+    <span class="ndot"></span>
+  </button>
+
+  <div class="tb-user-chip" id="tbUserChip">
+    <div class="tuc-av" id="tbAv">NF</div>
+    <span id="tbUname">Nathaniel</span>
+  </div>
+
+</div>
+    </header>
+
+    <div class="page-area" id="pageArea">
+      <!-- dynamic pages injected here -->
+    </div>
+  </main>
+</div>
+
+<!-- NOTIFICATION DRAWER -->
+<div class="notif-drawer" id="notifDrawer">
+  <div class="nd-head"><span>Notifications</span><button id="ndClose">✕</button></div>
+  <div class="nd-list" id="ndList"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+
+  <div class="modal-box" id="modalBox">
+
+    <button
+      class="modal-close"
+      id="modalClose"
+      type="button">
+      ✕
+    </button>
+
+    <div id="modalContent"></div>
+
+  </div>
+
+</div>
+
+<script src="data.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<!-- ════════════════════════════════════════════
+     AI CHATBOT
+════════════════════════════════════════════ -->
+
+<!-- AI CHATBOT BUTTON -->
+<div id="aiChatbotBtn">
+  🤖
+</div>
+
+<!-- AI CHATBOT WINDOW -->
+<div id="aiChatbotWindow">
+
+  <div class="chatbot-header">
+
+    <div>
+      RewardIQ AI Assistant
+    </div>
+
+    <button id="closeChatbotBtn">
+      ✖
+    </button>
+
+  </div>
+
+  <div id="chatbotMessages"></div>
+
+  <div class="chatbot-input-wrap">
+
+    <input type="text"
+           id="chatbotInput"
+           placeholder="Ask AI something..." />
+
+    <button id="sendChatbotBtn">
+      Send
+    </button>
+
+  </div>
+
+</div>
+<script src="app.js"></script>
